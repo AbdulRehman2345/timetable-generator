@@ -1,0 +1,28 @@
+@model AvailabilityVm
+@{ ViewData["Title"] = "Teacher availability"; var days = Enum.GetValues<WorkDay>(); }
+<h2 class="h3">Availability: @Model.Teacher.Name</h2>
+<p class="text-muted">Tick the periods in which this teacher is <strong>NOT available</strong>. The generator will never place a session there.</p>
+<form method="post">
+    <div class="table-responsive">
+        <table class="table table-bordered text-center align-middle bg-white">
+            <thead class="table-light">
+                <tr><th>Period</th>@foreach (var d in days) { <th>@d</th> }</tr>
+            </thead>
+            <tbody>
+            @foreach (var p in Model.Periods)
+            {
+                <tr>
+                    <th class="table-light small">@p.Number - @p.Label</th>
+                    @foreach (var d in days)
+                    {
+                        var key = $"{d}_{p.Id}";
+                        <td><input type="checkbox" class="form-check-input" name="blocked" value="@key" checked="@Model.Blocked.Contains(key)" /></td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <button class="btn btn-primary">Save availability</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</form>

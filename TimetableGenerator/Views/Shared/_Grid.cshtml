@@ -1,0 +1,60 @@
+@model GridVm
+@* Weekly grid: periods down, days across. A session of N periods is one cell with rowspan = N. *@
+<div class="table-responsive">
+    <table class="table table-bordered text-center align-middle bg-white">
+        <thead class="table-light">
+            <tr>
+                <th style="width:140px">Period</th>
+                @foreach (var d in Model.Days) { <th>@d</th> }
+            </tr>
+        </thead>
+        <tbody>
+        @{ var skip = new int[Model.Days.Count]; }
+        @foreach (var p in Model.Periods)
+        {
+            <tr>
+                <th class="@(p.IsBreak ? "table-secondary" : "table-light") small">@p.Label</th>
+                @if (p.IsBreak)
+                {
+                    <td colspan="@Model.Days.Count" class="table-secondary text-muted">Break</td>
+                    continue;
+                }
+                @for (int i = 0; i < Model.Days.Count; i++)
+                {
+                    if (skip[i] > 0) { skip[i]--; continue; }
+                    var item = Model.Items.FirstOrDefault(x => x.DayIndex == i && x.Start == p.Number);
+                    if (item is null)
+                    {
+                        <td></td>
+                        continue;
+                    }
+                    skip[i] = item.Duration - 1;
+                    <td rowspan="@item.Duration" class="tt-cell @(item.IsLab ? "table-info" : "table-light")">
+                        <div class="fw-semibold small">@item.Title</div>
+                        <div class="small">@item.Line2</div>
+                        <div class="small text-muted">@item.Line3</div>
+                        @if (item.Locked) { <span class="badge bg-secondary">Locked</span> }
+                        @if (Model.Editable && item.EntryId is int eid)
+                        {
+                            <div class="mt-1 d-flex gap-1 justify-content-center flex-wrap no-print">
+                                <a asp-action="Move" asp-route-entryId="@eid" class="btn btn-sm btn-outline-primary py-0">Move</a>
+                                <form asp-action="Lock" method="post" class="d-inline">
+                                    <input type="hidden" name="entryId" value="@eid" />
+                                    <input type="hidden" name="locked" value="@((!item.Locked).ToString().ToLower())" />
+                                    <input type="hidden" name="filter" value="@Model.Filter" />
+                                    <button class="btn btn-sm btn-outline-secondary py-0">@(item.Locked ? "Unlock" : "Lock")</button>
+                                </form>
+                                <form asp-action="Remove" method="post" class="d-inline" onsubmit="return confirm('Remove this session from the draft?');">
+                                    <input type="hidden" name="entryId" value="@eid" />
+                                    <input type="hidden" name="filter" value="@Model.Filter" />
+                                    <button class="btn btn-sm btn-outline-danger py-0">Remove</button>
+                                </form>
+                            </div>
+                        }
+                    </td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

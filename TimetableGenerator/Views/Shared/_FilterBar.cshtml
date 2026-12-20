@@ -1,0 +1,19 @@
+@model FilterBarVm
+@* View filter (FR-08): by section, teacher or room. *@
+<form method="get" class="row g-2 align-items-end mb-3 no-print">
+    <div class="col-auto">
+        <label class="form-label mb-0 small">Show timetable for</label>
+        <select name="filter" class="form-select" onchange="this.form.submit()">
+            @foreach (var g in Model.Filters.GroupBy(f => f.Group))
+            {
+                <optgroup label="@g.Key">
+                    @foreach (var f in g)
+                    {
+                        <option value="@f.Value" selected="@(f.Value == Model.Selected)">@f.Label</option>
+                    }
+                </optgroup>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><noscript><button class="btn btn-primary">Show</button></noscript></div>
+</form>

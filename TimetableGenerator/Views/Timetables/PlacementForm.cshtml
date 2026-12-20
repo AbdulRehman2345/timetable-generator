@@ -1,0 +1,22 @@
+@model PlacementFormVm
+@{ ViewData["Title"] = Model.IsMove ? "Move session" : "Place session"; }
+<h2 class="h3">@ViewData["Title"]</h2>
+<p class="text-muted">@Model.Label</p>
+<div asp-validation-summary="All" class="text-danger"></div>
+<form method="post" class="col-lg-5 col-md-7">
+    <div class="mb-3">
+        <label class="form-label">Day</label>
+        <select asp-for="Day" asp-items="Html.GetEnumSelectList<WorkDay>()" class="form-select"></select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Start period</label>
+        <select asp-for="StartPeriod" asp-items="Model.Periods" class="form-select"></select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Room</label>
+        <select asp-for="RoomId" asp-items="Model.Rooms" class="form-select"></select>
+    </div>
+    <p class="small text-muted">The system checks every rule (clashes, room size and type, availability, breaks, consecutive periods) before saving.</p>
+    <button class="btn btn-primary">Save</button>
+    <a asp-action="Draft" asp-route-id="@Model.TimetableId" class="btn btn-secondary">Cancel</a>
+</form>

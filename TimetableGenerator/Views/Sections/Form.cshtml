@@ -1,0 +1,11 @@
+@model Section
+@{ ViewData["Title"] = Model.Id == 0 ? "Add section" : "Edit section"; }
+<h2 class="h3">@ViewData["Title"]</h2>
+<div asp-validation-summary="All" class="text-danger"></div>
+<form method="post" class="col-lg-6 col-md-8">
+    <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="StudentCount" class="form-label"></label><input asp-for="StudentCount" class="form-control" /><span asp-validation-for="StudentCount" class="text-danger"></span></div>
+    <button class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

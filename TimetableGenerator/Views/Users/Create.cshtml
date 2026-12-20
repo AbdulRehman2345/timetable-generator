@@ -1,0 +1,43 @@
+@model CreateUserVm
+@{ ViewData["Title"] = "Create account"; }
+<h2 class="h3">Create account</h2>
+<div asp-validation-summary="All" class="text-danger"></div>
+<form method="post" class="col-lg-6 col-md-8">
+    <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Email" class="form-label">Email (used to log in)</label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" /><div class="form-text">At least 8 characters with an uppercase letter, a digit and a symbol.</div><span asp-validation-for="Password" class="text-danger"></span></div>
+    <div class="mb-3">
+        <label asp-for="Role" class="form-label"></label>
+        <select asp-for="Role" class="form-select" id="roleSelect">
+            <option value="">- choose -</option>
+            <option value="@Roles.Teacher">Teacher</option>
+            <option value="@Roles.Student">Student</option>
+            <option value="@Roles.Coordinator">Coordinator</option>
+        </select>
+        <span asp-validation-for="Role" class="text-danger"></span>
+    </div>
+    <div class="mb-3" id="teacherBox">
+        <label asp-for="TeacherId" class="form-label">Teacher record (for Teacher accounts)</label>
+        <select asp-for="TeacherId" asp-items="Model.Teachers" class="form-select"><option value="">- choose -</option></select>
+        <span asp-validation-for="TeacherId" class="text-danger"></span>
+    </div>
+    <div class="mb-3" id="sectionBox">
+        <label asp-for="SectionId" class="form-label">Section (for Student accounts)</label>
+        <select asp-for="SectionId" asp-items="Model.Sections" class="form-select"><option value="">- choose -</option></select>
+        <span asp-validation-for="SectionId" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary">Create</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function toggleBoxes() {
+            var r = document.getElementById('roleSelect').value;
+            document.getElementById('teacherBox').style.display = r === 'Teacher' ? '' : 'none';
+            document.getElementById('sectionBox').style.display = r === 'Student' ? '' : 'none';
+        }
+        document.getElementById('roleSelect').addEventListener('change', toggleBoxes);
+        toggleBoxes();
+    </script>
+}

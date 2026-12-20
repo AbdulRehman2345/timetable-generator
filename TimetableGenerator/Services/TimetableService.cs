@@ -88,6 +88,7 @@ public class TimetableService
             Report = BuildReport(input, result),
             CreatedAt = DateTime.UtcNow
         };
+        var lockedSet = (options?.LockedPlacements ?? Array.Empty<Placement>()).ToHashSet();
         foreach (var p in result.Placements)
         {
             draft.Entries.Add(new TimetableEntry
@@ -96,13 +97,29 @@ public class TimetableService
                 Day = p.Day,
                 StartPeriod = p.StartPeriod,
                 Duration = p.Duration,
-                RoomId = p.RoomId
+                RoomId = p.RoomId,
+                IsLocked = lockedSet.Contains(p)
             });
         }
 
         _db.Timetables.Add(draft);
         await _db.SaveChangesAsync();
         return (draft, result);
+    }
+
+    /// <summary>Optional extension: keep the locked sessions of an existing draft and generate a new draft around them.</summary>
+    public async Task<(Timetable Draft, SchedulingResult Result)?> RegenerateKeepingLockedAsync(int draftId, string name, SchedulingOptions? options = null)
+    {
+        var old = await _db.Timetables.AsNoTracking().Include(t => t.Entries).FirstOrDefaultAsync(t => t.Id == draftId);
+        if (old is null) return null;
+        var locked = old.Entries.Where(e => e.IsLocked).Select(ToPlacement).ToList();
+        var opts = new SchedulingOptions
+        {
+            MaxSteps = options?.MaxSteps ?? 500_000,
+            TimeLimit = options?.TimeLimit ?? TimeSpan.FromSeconds(10),
+            LockedPlacements = locked
+        };
+        return await GenerateDraftAsync(name, opts);
     }
 
     private static string BuildReport(SchedulingInput input, SchedulingResult result)

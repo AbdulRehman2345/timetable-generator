@@ -1,0 +1,17 @@
+@model List<UserRow>
+@{ ViewData["Title"] = "User accounts"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0 h3">User accounts</h2>
+    <a asp-action="Create" class="btn btn-primary">Create account</a>
+</div>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Email (login)</th><th>Name</th><th>Role</th><th>Linked to</th></tr></thead>
+        <tbody>
+        @foreach (var u in Model)
+        {
+            <tr><td>@u.Email</td><td>@u.FullName</td><td>@u.Roles</td><td>@u.Link</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

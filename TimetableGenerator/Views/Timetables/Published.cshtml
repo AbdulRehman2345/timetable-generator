@@ -1,0 +1,13 @@
+@model PublishedVm
+@{ ViewData["Title"] = $"{Model.Timetable.Name} (v{Model.Timetable.VersionNumber})"; }
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h2 class="h3 mb-0">@Model.Timetable.Name <small class="text-muted">version @Model.Timetable.VersionNumber</small></h2>
+    <div>
+        @if (Model.Timetable.IsCurrent) { <span class="badge bg-success fs-6">Current</span> }
+        else { <span class="badge bg-secondary fs-6">Older version (history)</span> }
+    </div>
+</div>
+<p class="text-muted small">Published @Model.Timetable.PublishedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC by @Model.Timetable.PublishedBy. This snapshot is read-only.</p>
+<partial name="_FilterBar" model="new FilterBarVm(Model.Filters, Model.Selected)" />
+<partial name="_Grid" model="Model.Grid" />
+<a asp-action="Index" class="btn btn-outline-secondary no-print">Back</a>

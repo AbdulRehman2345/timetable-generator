@@ -1,0 +1,64 @@
+@model TimetablesIndexVm
+@{ ViewData["Title"] = "Timetables"; }
+<h2 class="h3">Timetables</h2>
+
+<div class="card mb-4"><div class="card-body">
+    <h5 class="card-title">Generate a new draft</h5>
+    <p class="card-text text-muted small">Uses all teachers, rooms, availability and assignments you entered. The search stops after the time limit and says so honestly if no complete timetable was found.</p>
+    <form asp-action="Generate" method="post" class="row g-2 align-items-end">
+        <div class="col-md-5"><label class="form-label mb-0 small">Draft name</label><input name="name" class="form-control" placeholder="e.g. Spring 2027 - first draft" /></div>
+        <div class="col-md-3"><label class="form-label mb-0 small">Search time limit (seconds)</label><input name="seconds" type="number" min="1" max="120" value="10" class="form-control" /></div>
+        <div class="col-md-4"><button class="btn btn-primary">Generate timetable</button></div>
+    </form>
+</div></div>
+
+<h5>Drafts</h5>
+<div class="table-responsive mb-4">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Name</th><th>Created</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var t in Model.Drafts)
+        {
+            <tr>
+                <td>@t.Name</td>
+                <td>@t.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                <td>
+                    @if (t.Status == TimetableStatus.Published) { <span class="badge bg-success">Published</span> }
+                    else if (t.IsComplete) { <span class="badge bg-primary">Complete draft</span> }
+                    else { <span class="badge bg-warning text-dark">INCOMPLETE draft</span> }
+                </td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Draft" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Open</a>
+                    @if (t.Status == TimetableStatus.Draft)
+                    {
+                        <form asp-action="DeleteDraft" asp-route-id="@t.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this draft?');">
+                            <button class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Drafts.Any()) { <tr><td colspan="4" class="text-center text-muted">No drafts yet.</td></tr> }
+        </tbody>
+    </table>
+</div>
+
+<h5>Published versions (history)</h5>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Version</th><th>Name</th><th>Published (UTC)</th><th>By</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var p in Model.Published)
+        {
+            <tr>
+                <td>v@(p.VersionNumber) @if (p.IsCurrent) { <span class="badge bg-success">Current</span> }</td>
+                <td>@p.Name</td>
+                <td>@p.PublishedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@p.PublishedBy</td>
+                <td class="text-end"><a asp-action="Published" asp-route-version="@p.VersionNumber" class="btn btn-sm btn-outline-primary">View</a></td>
+            </tr>
+        }
+        @if (!Model.Published.Any()) { <tr><td colspan="5" class="text-center text-muted">Nothing published yet.</td></tr> }
+        </tbody>
+    </table>
+</div>
