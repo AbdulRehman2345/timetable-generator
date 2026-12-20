@@ -25,6 +25,8 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<TimetableGenerator.Services.TimetableService>();
+builder.Services.AddSingleton<TimetableGenerator.Services.ITimetableNotifier, TimetableGenerator.Services.NullTimetableNotifier>();
 
 var app = builder.Build();
 
