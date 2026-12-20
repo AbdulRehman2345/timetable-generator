@@ -1,8 +1,8 @@
 @model GridVm
 @* Weekly grid: periods down, days across. A session of N periods is one cell with rowspan = N. *@
 <div class="table-responsive">
-    <table class="table table-bordered text-center align-middle bg-white">
-        <thead class="table-light">
+    <table class="table table-bordered text-center align-middle mb-0">
+        <thead>
             <tr>
                 <th style="width:140px">Period</th>
                 @foreach (var d in Model.Days) { <th>@d</th> }
@@ -13,10 +13,10 @@
         @foreach (var p in Model.Periods)
         {
             <tr>
-                <th class="@(p.IsBreak ? "table-secondary" : "table-light") small">@p.Label</th>
+                <th class="@(p.IsBreak ? "tt-break" : "tt-time") small">@p.Label</th>
                 @if (p.IsBreak)
                 {
-                    <td colspan="@Model.Days.Count" class="table-secondary text-muted">Break</td>
+                    <td colspan="@Model.Days.Count" class="tt-break">Break</td>
                     continue;
                 }
                 @for (int i = 0; i < Model.Days.Count; i++)
@@ -29,7 +29,7 @@
                         continue;
                     }
                     skip[i] = item.Duration - 1;
-                    <td rowspan="@item.Duration" class="tt-cell @(item.IsLab ? "table-info" : "table-light")">
+                    <td rowspan="@item.Duration" class="tt-cell @(item.IsLab ? "tt-lab" : "tt-theory")">
                         <div class="fw-semibold small">@item.Title</div>
                         <div class="small">@item.Line2</div>
                         <div class="small text-muted">@item.Line3</div>

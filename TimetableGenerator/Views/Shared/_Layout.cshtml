@@ -4,21 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Timetable Generator</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/logo.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <style>
-        .tt-cell { min-width: 120px; vertical-align: middle; }
-        .navbar-brand { font-weight: 600; }
-        @@media print {
-            .no-print, nav, footer, .alert { display: none !important; }
-            body { background: #fff; }
-        }
-    </style>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
+@{
+    var ctl = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => ctl == name ? "active" : "";
+}
 <header class="no-print">
-    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom mb-3">
-        <div class="container-fluid">
-            <a class="navbar-brand text-primary" asp-controller="Home" asp-action="Index">Timetable Generator</a>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-brand mb-3">
+        <div class="container-fluid px-3 px-md-4">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <img src="~/images/logo.svg" alt="" />Timetable Generator
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                     aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -27,14 +27,14 @@
                 <ul class="navbar-nav me-auto">
                     @if (User.IsInRole(Roles.Coordinator))
                     {
-                        <li class="nav-item"><a class="nav-link" asp-controller="Teachers" asp-action="Index">Teachers</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Courses" asp-action="Index">Courses</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Sections" asp-action="Index">Sections</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Rooms" asp-action="Index">Rooms</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Periods" asp-action="Index">Periods</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Assignments" asp-action="Index">Assignments</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Users" asp-action="Index">Users</a></li>
-                        <li class="nav-item"><a class="nav-link fw-semibold" asp-controller="Timetables" asp-action="Index">Timetables</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Teachers")" asp-controller="Teachers" asp-action="Index">Teachers</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Courses")" asp-controller="Courses" asp-action="Index">Courses</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Sections")" asp-controller="Sections" asp-action="Index">Sections</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Rooms")" asp-controller="Rooms" asp-action="Index">Rooms</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Periods")" asp-controller="Periods" asp-action="Index">Periods</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Assignments")" asp-controller="Assignments" asp-action="Index">Assignments</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Users")" asp-controller="Users" asp-action="Index">Users</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Timetables")" asp-controller="Timetables" asp-action="Index">Timetables</a></li>
                     }
                 </ul>
                 <partial name="_LoginPartial" />
@@ -42,7 +42,7 @@
         </div>
     </nav>
 </header>
-<div class="container-fluid px-3 px-md-4">
+<div class="container-fluid px-3 px-md-4 flex-grow-1">
     <main role="main" class="pb-4">
         @if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
         @if (TempData["Warning"] is string warn) { <div class="alert alert-warning">@warn</div> }
@@ -59,8 +59,8 @@
         @RenderBody()
     </main>
 </div>
-<footer class="border-top text-muted small py-2 px-3 no-print">
-    Automatic Timetable Generator - SEN-311 Software Construction, Bahria University Karachi
+<footer class="site-footer no-print">
+    <img src="~/images/logo.svg" alt="" />Clash-free timetables, made simple.
 </footer>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

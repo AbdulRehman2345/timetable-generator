@@ -1,34 +1,46 @@
-B@{ ViewData["Title"] = "Home"; }
-<div class="py-4">
-    <h1 class="h3">Automatic Timetable Generator</h1>
-    <p class="text-muted">Weekly timetable for the Software Engineering department.</p>
-
+@{ ViewData["Title"] = "Home"; }
+<section class="hero text-center">
+    <img src="~/images/logo.svg" class="hero-logo" alt="" />
+    <h1>Automatic Timetable Generator</h1>
+    <p class="lead">Clash-free weekly timetables for the Software Engineering department.</p>
     @if (User.Identity?.IsAuthenticated != true)
     {
-        <p>Please <a asp-area="Identity" asp-page="/Account/Login">log in</a> to continue.</p>
+        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary btn-lg">Log in to continue</a>
     }
-    else if (User.IsInRole(Roles.Coordinator))
-    {
-        <div class="row g-3">
-            <div class="col-md-4"><div class="card h-100"><div class="card-body">
-                <h5 class="card-title">1. Enter the data</h5>
-                <p class="card-text">Teachers (with availability), courses, sections, rooms, periods and breaks, then the teacher - course - section assignments.</p>
-                <a asp-controller="Teachers" asp-action="Index" class="btn btn-outline-primary btn-sm">Start with teachers</a>
-            </div></div></div>
-            <div class="col-md-4"><div class="card h-100"><div class="card-body">
-                <h5 class="card-title">2. Generate and adjust</h5>
-                <p class="card-text">Generate a draft, review unallocated sessions, and move sessions by hand. Every change is validated.</p>
-                <a asp-controller="Timetables" asp-action="Index" class="btn btn-outline-primary btn-sm">Open timetables</a>
-            </div></div></div>
-            <div class="col-md-4"><div class="card h-100"><div class="card-body">
-                <h5 class="card-title">3. Publish</h5>
-                <p class="card-text">Only complete, valid drafts can be published. Old versions are kept, and teachers and students are notified.</p>
-                <a asp-controller="Users" asp-action="Index" class="btn btn-outline-secondary btn-sm">Manage user accounts</a>
-            </div></div></div>
-        </div>
-    }
-    else
-    {
-        <div class="alert alert-info">Your published timetable page is added in the next step.</div>
-    }
-</div>
+</section>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <div class="row g-3 justify-content-center mt-1">
+        <div class="col-md-4 col-lg-3"><div class="card h-100 feature"><div><span class="icon">1</span></div>
+            <h5>No clashes</h5><p class="text-muted mb-0">Teachers, sections and rooms are never double-booked.</p></div></div>
+        <div class="col-md-4 col-lg-3"><div class="card h-100 feature"><div><span class="icon">2</span></div>
+            <h5>Real-life rules</h5><p class="text-muted mb-0">Room sizes, lab periods, breaks and teacher availability are respected.</p></div></div>
+        <div class="col-md-4 col-lg-3"><div class="card h-100 feature"><div><span class="icon">3</span></div>
+            <h5>Safe publishing</h5><p class="text-muted mb-0">Published versions are kept, and everyone sees the latest one.</p></div></div>
+    </div>
+}
+else if (User.IsInRole(Roles.Coordinator))
+{
+    <div class="row g-3">
+        <div class="col-md-4"><div class="card h-100"><div class="card-body">
+            <h5 class="card-title"><span class="step-no">1</span>Enter the data</h5>
+            <p class="card-text text-muted">Teachers (with availability), courses, sections, rooms, periods and breaks, then the teacher - course - section assignments.</p>
+            <a asp-controller="Teachers" asp-action="Index" class="btn btn-outline-primary btn-sm">Start with teachers</a>
+        </div></div></div>
+        <div class="col-md-4"><div class="card h-100"><div class="card-body">
+            <h5 class="card-title"><span class="step-no">2</span>Generate and adjust</h5>
+            <p class="card-text text-muted">Generate a draft, review unallocated sessions, and move sessions by hand. Every change is validated.</p>
+            <a asp-controller="Timetables" asp-action="Index" class="btn btn-outline-primary btn-sm">Open timetables</a>
+        </div></div></div>
+        <div class="col-md-4"><div class="card h-100"><div class="card-body">
+            <h5 class="card-title"><span class="step-no">3</span>Publish</h5>
+            <p class="card-text text-muted">Only complete, valid drafts can be published. Old versions are kept, and teachers and students are notified.</p>
+            <a asp-controller="Users" asp-action="Index" class="btn btn-outline-secondary btn-sm">Manage user accounts</a>
+        </div></div></div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info text-center">Your published timetable page is added in the next step.</div>
+}
