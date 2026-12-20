@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="TimetableGenerator.Tests/TimetableGenerator.Tests.csproj" Id="0f51c046-acfc-4f38-b804-559ce3468f30" />
   <Project Path="TimetableGenerator/TimetableGenerator.csproj" />
 </Solution>
