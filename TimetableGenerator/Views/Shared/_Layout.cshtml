@@ -8,60 +8,76 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body>
 @{
     var ctl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isCoordinator = User.IsInRole(Roles.Coordinator);
     string Active(string name) => ctl == name ? "active" : "";
+    var links = new (string Controller, string Text)[]
+    {
+        ("Teachers", "Teachers"), ("Courses", "Courses"), ("Sections", "Sections"), ("Rooms", "Rooms"),
+        ("Periods", "Periods"), ("Assignments", "Assignments")
+    };
 }
-<header class="no-print">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-brand mb-3">
-        <div class="container-fluid px-3 px-md-4">
-            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-                <img src="~/images/logo.svg" alt="" />Timetable Generator
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav me-auto">
-                    @if (User.IsInRole(Roles.Coordinator))
-                    {
-                        <li class="nav-item"><a class="nav-link @Active("Teachers")" asp-controller="Teachers" asp-action="Index">Teachers</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("Courses")" asp-controller="Courses" asp-action="Index">Courses</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("Sections")" asp-controller="Sections" asp-action="Index">Sections</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("Rooms")" asp-controller="Rooms" asp-action="Index">Rooms</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("Periods")" asp-controller="Periods" asp-action="Index">Periods</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("Assignments")" asp-controller="Assignments" asp-action="Index">Assignments</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("Users")" asp-controller="Users" asp-action="Index">Users</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("Timetables")" asp-controller="Timetables" asp-action="Index">Timetables</a></li>
-                    }
-                </ul>
-                <partial name="_LoginPartial" />
-            </div>
+<div class="app">
+    <aside class="sidebar offcanvas-lg offcanvas-start no-print" tabindex="-1" id="sidebar" aria-label="Main menu">
+        <div class="sidebar-brand">
+            <a asp-controller="Home" asp-action="Index"><img src="~/images/logo.svg" alt="" /><span>Timetable Generator</span></a>
+            <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
         </div>
-    </nav>
-</header>
-<div class="container-fluid px-3 px-md-4 flex-grow-1">
-    <main role="main" class="pb-4">
-        @if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
-        @if (TempData["Warning"] is string warn) { <div class="alert alert-warning">@warn</div> }
-        @if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
-        @if (TempData["Errors"] is string errs)
-        {
-            <div class="alert alert-danger">
-                <strong>The action was rejected:</strong>
-                <ul class="mb-0">
-                    @foreach (var line in errs.Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <li>@line</li> }
-                </ul>
+        <nav class="sidebar-nav">
+            <a class="@Active("Home")" asp-controller="Home" asp-action="Index">Dashboard</a>
+            @if (isCoordinator)
+            {
+                <div class="nav-group">Data</div>
+                @foreach (var l in links)
+                {
+                    <a class="@Active(l.Controller)" asp-controller="@l.Controller" asp-action="Index">@l.Text</a>
+                }
+                <div class="nav-group">Timetable</div>
+                <a class="@Active("Timetables")" asp-controller="Timetables" asp-action="Index">Generate &amp; publish</a>
+                <div class="nav-group">Accounts</div>
+                <a class="@Active("Users")" asp-controller="Users" asp-action="Index">Users</a>
+            }
+        </nav>
+        <div class="sidebar-foot">Clash-free timetables, made simple.</div>
+    </aside>
+
+    <div class="content">
+        <header class="topbar no-print">
+            <button class="btn btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open menu">
+                <span class="burger"><i></i><i></i><i></i></span>
+            </button>
+            <span class="topbar-title d-lg-none">Timetable Generator</span>
+            <div class="topbar-user ms-auto">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="user-name">@User.Identity.Name</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-danger btn-sm">Log out</button></form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-sm">Sign in</a>
+                }
             </div>
-        }
-        @RenderBody()
-    </main>
+        </header>
+        <main class="page">
+            @if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+            @if (TempData["Warning"] is string warn) { <div class="alert alert-warning">@warn</div> }
+            @if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
+            @if (TempData["Errors"] is string errs)
+            {
+                <div class="alert alert-danger">
+                    <strong>The action was rejected:</strong>
+                    <ul class="mb-0">
+                        @foreach (var line in errs.Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <li>@line</li> }
+                    </ul>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
 </div>
-<footer class="site-footer no-print">
-    <img src="~/images/logo.svg" alt="" />Clash-free timetables, made simple.
-</footer>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 @await RenderSectionAsync("Scripts", required: false)

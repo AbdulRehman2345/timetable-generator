@@ -1,8 +1,8 @@
 @model Period
 @{ ViewData["Title"] = Model.Id == 0 ? "Add teaching period" : "Edit teaching period"; }
-<h2 class="h3">@ViewData["Title"]</h2>
+<h1 class="page-title">@ViewData["Title"]</h1>
 <div asp-validation-summary="All" class="text-danger"></div>
-<form method="post" class="col-lg-6 col-md-8">
+<form method="post" class="card card-body form-card">
     <div class="mb-3"><label asp-for="Number" class="form-label"></label><input asp-for="Number" class="form-control" /><span asp-validation-for="Number" class="text-danger"></span></div>
     <div class="mb-3"><label asp-for="Label" class="form-label"></label><input asp-for="Label" class="form-control" /><span asp-validation-for="Label" class="text-danger"></span></div>
     <div class="form-check mb-3"><input asp-for="IsBreak" class="form-check-input" /><label asp-for="IsBreak" class="form-check-label">Scheduled break (no session can be placed here)</label></div>

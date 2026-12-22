@@ -1,8 +1,8 @@
 @model Teacher
 @{ ViewData["Title"] = Model.Id == 0 ? "Add teacher" : "Edit teacher"; }
-<h2 class="h3">@ViewData["Title"]</h2>
+<h1 class="page-title">@ViewData["Title"]</h1>
 <div asp-validation-summary="All" class="text-danger"></div>
-<form method="post" class="col-lg-6 col-md-8">
+<form method="post" class="card card-body form-card">
     <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
     <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
     <div class="mb-3"><label asp-for="MaxConsecutivePeriods" class="form-label"></label><input asp-for="MaxConsecutivePeriods" class="form-control" /><span asp-validation-for="MaxConsecutivePeriods" class="text-danger"></span></div>

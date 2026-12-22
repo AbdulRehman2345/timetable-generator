@@ -1,46 +1,43 @@
-@{ ViewData["Title"] = "Home"; }
-<section class="hero text-center">
-    <img src="~/images/logo.svg" class="hero-logo" alt="" />
-    <h1>Automatic Timetable Generator</h1>
-    <p class="lead">Clash-free weekly timetables for the Software Engineering department.</p>
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary btn-lg">Log in to continue</a>
-    }
-</section>
+@model HomeViewModel
+@{ ViewData["Title"] = "Home"; var isCoordinator = User.IsInRole(Roles.Coordinator); }
+<div class="page-head">
+    <div><h1>Dashboard</h1><p class="text-muted mb-0">Welcome, @User.Identity?.Name</p></div>
+    @if (isCoordinator) { <a asp-controller="Timetables" asp-action="Index" class="btn btn-primary">Open timetables</a> }
+</div>
 
-@if (User.Identity?.IsAuthenticated != true)
+@if (isCoordinator)
 {
-    <div class="row g-3 justify-content-center mt-1">
-        <div class="col-md-4 col-lg-3"><div class="card h-100 feature"><div><span class="icon">1</span></div>
-            <h5>No clashes</h5><p class="text-muted mb-0">Teachers, sections and rooms are never double-booked.</p></div></div>
-        <div class="col-md-4 col-lg-3"><div class="card h-100 feature"><div><span class="icon">2</span></div>
-            <h5>Real-life rules</h5><p class="text-muted mb-0">Room sizes, lab periods, breaks and teacher availability are respected.</p></div></div>
-        <div class="col-md-4 col-lg-3"><div class="card h-100 feature"><div><span class="icon">3</span></div>
-            <h5>Safe publishing</h5><p class="text-muted mb-0">Published versions are kept, and everyone sees the latest one.</p></div></div>
+<div class="row g-3 mb-4">
+    @foreach (var s in Model.Stats)
+    {
+        <div class="col-6 col-md-4 col-xl-2">
+            <a asp-controller="@s.Controller" asp-action="Index" class="stat">
+                <span class="stat-n">@s.Count</span><span class="stat-l">@s.Label</span>
+            </a>
+        </div>
+    }
+</div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="h6 mb-3">Latest published timetable</h2>
+        @if (Model.CurrentVersion is null)
+        {
+            <p class="text-muted mb-0">Nothing published yet.@(isCoordinator ? " Enter your data, generate a draft and publish it from the Timetables page." : "")</p>
+        }
+        else
+        {
+            <p class="mb-2"><strong>@Model.CurrentVersion.Name</strong> &middot; version @Model.CurrentVersion.VersionNumber &middot;
+               published @Model.CurrentVersion.PublishedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC</p>
+            @if (isCoordinator)
+            {
+                <a asp-controller="Timetables" asp-action="Published" asp-route-version="@Model.CurrentVersion.VersionNumber" class="btn btn-outline-primary btn-sm">View</a>
+            }
+            else
+            {
+                <p class="text-muted small mb-0">Your personal timetable page is added in the next step.</p>
+            }
+        }
     </div>
-}
-else if (User.IsInRole(Roles.Coordinator))
-{
-    <div class="row g-3">
-        <div class="col-md-4"><div class="card h-100"><div class="card-body">
-            <h5 class="card-title"><span class="step-no">1</span>Enter the data</h5>
-            <p class="card-text text-muted">Teachers (with availability), courses, sections, rooms, periods and breaks, then the teacher - course - section assignments.</p>
-            <a asp-controller="Teachers" asp-action="Index" class="btn btn-outline-primary btn-sm">Start with teachers</a>
-        </div></div></div>
-        <div class="col-md-4"><div class="card h-100"><div class="card-body">
-            <h5 class="card-title"><span class="step-no">2</span>Generate and adjust</h5>
-            <p class="card-text text-muted">Generate a draft, review unallocated sessions, and move sessions by hand. Every change is validated.</p>
-            <a asp-controller="Timetables" asp-action="Index" class="btn btn-outline-primary btn-sm">Open timetables</a>
-        </div></div></div>
-        <div class="col-md-4"><div class="card h-100"><div class="card-body">
-            <h5 class="card-title"><span class="step-no">3</span>Publish</h5>
-            <p class="card-text text-muted">Only complete, valid drafts can be published. Old versions are kept, and teachers and students are notified.</p>
-            <a asp-controller="Users" asp-action="Index" class="btn btn-outline-secondary btn-sm">Manage user accounts</a>
-        </div></div></div>
-    </div>
-}
-else
-{
-    <div class="alert alert-info text-center">Your published timetable page is added in the next step.</div>
-}
+</div>

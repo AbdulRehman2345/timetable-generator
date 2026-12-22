@@ -1,8 +1,8 @@
 @model Course
 @{ ViewData["Title"] = Model.Id == 0 ? "Add course" : "Edit course"; }
-<h2 class="h3">@ViewData["Title"]</h2>
+<h1 class="page-title">@ViewData["Title"]</h1>
 <div asp-validation-summary="All" class="text-danger"></div>
-<form method="post" class="col-lg-6 col-md-8">
+<form method="post" class="card card-body form-card">
     <div class="mb-3"><label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control" /><span asp-validation-for="Code" class="text-danger"></span></div>
     <div class="mb-3"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger"></span></div>
     <div class="form-check mb-3"><input asp-for="IsLab" class="form-check-input" /><label asp-for="IsLab" class="form-check-label">This is a laboratory course (needs a Lab room)</label></div>

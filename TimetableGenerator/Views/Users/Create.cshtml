@@ -1,8 +1,8 @@
 @model CreateUserVm
 @{ ViewData["Title"] = "Create account"; }
-<h2 class="h3">Create account</h2>
+<h1 class="page-title">Create account</h1>
 <div asp-validation-summary="All" class="text-danger"></div>
-<form method="post" class="col-lg-6 col-md-8">
+<form method="post" class="card card-body form-card">
     <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
     <div class="mb-3"><label asp-for="Email" class="form-label">Email (used to log in)</label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
     <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" /><div class="form-text">At least 8 characters with an uppercase letter, a digit and a symbol.</div><span asp-validation-for="Password" class="text-danger"></span></div>

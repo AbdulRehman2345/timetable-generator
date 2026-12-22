@@ -1,7 +1,7 @@
 @model PublishedVm
 @{ ViewData["Title"] = $"{Model.Timetable.Name} (v{Model.Timetable.VersionNumber})"; }
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-    <h2 class="h3 mb-0">@Model.Timetable.Name <small class="text-muted">version @Model.Timetable.VersionNumber</small></h2>
+    <h1 class="page-title mb-0">@Model.Timetable.Name <small class="text-muted">version @Model.Timetable.VersionNumber</small></h1>
     <div>
         @if (Model.Timetable.IsCurrent) { <span class="badge bg-success fs-6">Current</span> }
         else { <span class="badge bg-secondary fs-6">Older version (history)</span> }

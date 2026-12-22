@@ -1,7 +1,7 @@
 @model TimetableGenerator.Controllers.CrudIndexVm
 @{ ViewData["Title"] = Model.Title; }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0 h3">@Model.Title</h2>
+<div class="page-head">
+    <h1>@Model.Title</h1>
     <a asp-action="Create" class="btn btn-primary">Add new</a>
 </div>
 <div class="table-responsive">

@@ -1,9 +1,9 @@
 @model PlacementFormVm
 @{ ViewData["Title"] = Model.IsMove ? "Move session" : "Place session"; }
-<h2 class="h3">@ViewData["Title"]</h2>
+<h1 class="page-title">@ViewData["Title"]</h1>
 <p class="text-muted">@Model.Label</p>
 <div asp-validation-summary="All" class="text-danger"></div>
-<form method="post" class="col-lg-5 col-md-7">
+<form method="post" class="card card-body form-card">
     <div class="mb-3">
         <label class="form-label">Day</label>
         <select asp-for="Day" asp-items="Html.GetEnumSelectList<WorkDay>()" class="form-select"></select>

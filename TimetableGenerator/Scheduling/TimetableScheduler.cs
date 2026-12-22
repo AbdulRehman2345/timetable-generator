@@ -39,6 +39,24 @@ public sealed class TimetableScheduler
 
         bool complete = run.Search();
 
+        // Safety net: a timetable is only "complete" if EVERY required session is really placed
+        // (assignments with missing teacher/course/section data are skipped by the search).
+        if (complete && checker.FindMissing(run.Solution).Count > 0)
+        {
+            var missing = checker.FindMissing(run.Solution)
+                .Select(m => m with { Reason = "The assignment refers to a teacher, course or section that does not exist." }).ToList();
+            return new SchedulingResult
+            {
+                Placements = Sort(run.Solution),
+                Unallocated = missing,
+                InputConflicts = conflicts,
+                Outcome = SearchOutcome.NoSolutionExists,
+                Steps = run.Steps,
+                Elapsed = sw.Elapsed,
+                Message = $"{missing.Count} required session(s) could not be placed because their assignment data is invalid."
+            };
+        }
+
         if (complete)
         {
             return new SchedulingResult
@@ -190,6 +208,13 @@ public sealed class TimetableScheduler
         private bool Dfs(int idx)
         {
             if (idx == _units.Count) return true;
+
+            // Check the time limit when entering every unit too (a node with no choices would otherwise skip the check).
+            if (_sw.Elapsed > _options.TimeLimit)
+            {
+                LimitHit = true;
+                return false;
+            }
 
             foreach (var candidate in Candidates(_units[idx], idx, _placed, useSymmetryRule: true))
             {

@@ -1,8 +1,8 @@
 @model CourseAssignment
 @{ ViewData["Title"] = Model.Id == 0 ? "Add assignment" : "Edit assignment"; }
-<h2 class="h3">@ViewData["Title"]</h2>
+<h1 class="page-title">@ViewData["Title"]</h1>
 <div asp-validation-summary="All" class="text-danger"></div>
-<form method="post" class="col-lg-6 col-md-8">
+<form method="post" class="card card-body form-card">
     <div class="mb-3"><label asp-for="TeacherId" class="form-label">Teacher</label><select asp-for="TeacherId" asp-items="(SelectList)ViewBag.Teachers" class="form-select"><option value="">- choose -</option></select><span asp-validation-for="TeacherId" class="text-danger"></span></div>
     <div class="mb-3"><label asp-for="CourseId" class="form-label">Course</label><select asp-for="CourseId" asp-items="(SelectList)ViewBag.Courses" class="form-select"><option value="">- choose -</option></select><span asp-validation-for="CourseId" class="text-danger"></span></div>
     <div class="mb-3"><label asp-for="SectionId" class="form-label">Section</label><select asp-for="SectionId" asp-items="(SelectList)ViewBag.Sections" class="form-select"><option value="">- choose -</option></select><span asp-validation-for="SectionId" class="text-danger"></span></div>

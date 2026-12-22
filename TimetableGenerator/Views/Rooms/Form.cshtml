@@ -1,8 +1,8 @@
 @model Room
 @{ ViewData["Title"] = Model.Id == 0 ? "Add room" : "Edit room"; }
-<h2 class="h3">@ViewData["Title"]</h2>
+<h1 class="page-title">@ViewData["Title"]</h1>
 <div asp-validation-summary="All" class="text-danger"></div>
-<form method="post" class="col-lg-6 col-md-8">
+<form method="post" class="card card-body form-card">
     <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
     <div class="mb-3"><label asp-for="Capacity" class="form-label"></label><input asp-for="Capacity" class="form-control" /><span asp-validation-for="Capacity" class="text-danger"></span></div>
     <div class="mb-3"><label asp-for="RoomType" class="form-label"></label><select asp-for="RoomType" asp-items="Html.GetEnumSelectList<RoomType>()" class="form-select"></select></div>

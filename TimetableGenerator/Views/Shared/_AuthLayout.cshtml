@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Timetable Generator</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/logo.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+    <main class="auth-wrap">
+        <div class="auth-card">
+            <div class="auth-head">
+                <img src="~/images/logo.svg" alt="" />
+                <h1>Timetable Generator</h1>
+                <p>@ViewData["Title"]</p>
+            </div>
+            @RenderBody()
+        </div>
+        <p class="auth-foot">Clash-free timetables, made simple.</p>
+    </main>
+</body>
+</html>

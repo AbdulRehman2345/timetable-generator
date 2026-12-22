@@ -1,6 +1,6 @@
 @model GridVm
 @* Weekly grid: periods down, days across. A session of N periods is one cell with rowspan = N. *@
-<div class="table-responsive">
+<div class="table-responsive mb-3">
     <table class="table table-bordered text-center align-middle mb-0">
         <thead>
             <tr>
@@ -36,18 +36,18 @@
                         @if (item.Locked) { <span class="badge bg-secondary">Locked</span> }
                         @if (Model.Editable && item.EntryId is int eid)
                         {
-                            <div class="mt-1 d-flex gap-1 justify-content-center flex-wrap no-print">
-                                <a asp-action="Move" asp-route-entryId="@eid" class="btn btn-sm btn-outline-primary py-0">Move</a>
-                                <form asp-action="Lock" method="post" class="d-inline">
+                            <div class="cell-actions no-print">
+                                <a asp-action="Move" asp-route-entryId="@eid" class="btn btn-outline-primary">Move</a>
+                                <form asp-action="Lock" method="post" class="m-0">
                                     <input type="hidden" name="entryId" value="@eid" />
                                     <input type="hidden" name="locked" value="@((!item.Locked).ToString().ToLower())" />
                                     <input type="hidden" name="filter" value="@Model.Filter" />
-                                    <button class="btn btn-sm btn-outline-secondary py-0">@(item.Locked ? "Unlock" : "Lock")</button>
+                                    <button class="btn btn-outline-secondary">@(item.Locked ? "Unlock" : "Lock")</button>
                                 </form>
-                                <form asp-action="Remove" method="post" class="d-inline" onsubmit="return confirm('Remove this session from the draft?');">
+                                <form asp-action="Remove" method="post" class="m-0" onsubmit="return confirm('Remove this session from the draft?');">
                                     <input type="hidden" name="entryId" value="@eid" />
                                     <input type="hidden" name="filter" value="@Model.Filter" />
-                                    <button class="btn btn-sm btn-outline-danger py-0">Remove</button>
+                                    <button class="btn btn-outline-danger">Remove</button>
                                 </form>
                             </div>
                         }
