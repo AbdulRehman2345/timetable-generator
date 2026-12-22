@@ -1,0 +1,23 @@
+@using TimetableGenerator.Scheduling
+@model IReadOnlyList<ScenarioResult>
+@{ ViewData["Title"] = "Validation checks"; }
+<div class="page-head">
+    <div>
+        <h1>Validation checks</h1>
+        <p class="text-muted mb-0">@Model.Count(r => r.Passed) of @Model.Count passed. These run on test data only; your records are not touched.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-primary no-print">Run again</a>
+</div>
+@foreach (var r in Model)
+{
+    <div class="card card-body mb-3">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <h2 class="h6 mb-1">@r.Name</h2>
+            <span class="badge @(r.Passed ? "bg-success" : "bg-danger")">@(r.Passed ? "Passed" : "Failed")</span>
+        </div>
+        <p class="text-muted mb-2">Expected: @r.Expected</p>
+        <ul class="small mb-0">
+            @foreach (var line in r.Observed) { <li>@line</li> }
+        </ul>
+    </div>
+}

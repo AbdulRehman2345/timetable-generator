@@ -22,7 +22,7 @@
                 @for (int i = 0; i < Model.Days.Count; i++)
                 {
                     if (skip[i] > 0) { skip[i]--; continue; }
-                    var item = Model.Items.FirstOrDefault(x => x.DayIndex == i && x.Start == p.Number);
+                    var item = Model.Items.FirstOrDefault(x => x.Day == Model.Days[i] && x.Start == p.Number);
                     if (item is null)
                     {
                         <td></td>

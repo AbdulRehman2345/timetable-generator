@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using TimetableGenerator.Models;
 
 namespace TimetableGenerator.Data;
@@ -15,6 +14,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Section> Sections => Set<Section>();
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<Period> Periods => Set<Period>();
+    public DbSet<WorkingDay> WorkingDays => Set<WorkingDay>();
     public DbSet<CourseAssignment> CourseAssignments => Set<CourseAssignment>();
     public DbSet<Timetable> Timetables => Set<Timetable>();
     public DbSet<TimetableEntry> TimetableEntries => Set<TimetableEntry>();
@@ -47,6 +47,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<Section>().HasIndex(s => s.Name).IsUnique();
         builder.Entity<Room>().HasIndex(r => r.Name).IsUnique();
         builder.Entity<Period>().HasIndex(p => p.Number).IsUnique();
+        builder.Entity<WorkingDay>().HasIndex(d => d.Day).IsUnique();
         // One assignment per teacher+course+section.
         builder.Entity<CourseAssignment>().HasIndex(a => new { a.TeacherId, a.CourseId, a.SectionId }).IsUnique();
         builder.Entity<PublishedTimetable>().HasIndex(p => p.VersionNumber).IsUnique();

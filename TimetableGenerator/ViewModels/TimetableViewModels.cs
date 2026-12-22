@@ -7,12 +7,12 @@ namespace TimetableGenerator.ViewModels;
 public sealed record PeriodRow(int Number, string Label, bool IsBreak);
 
 /// <summary>One box in the weekly grid.</summary>
-public sealed record GridItem(int DayIndex, int Start, int Duration, string Title, string Line2, string Line3,
+public sealed record GridItem(WorkDay Day, int Start, int Duration, string Title, string Line2, string Line3,
     int? EntryId, bool Locked, bool IsLab);
 
 public sealed class GridVm
 {
-    public List<WorkDay> Days { get; init; } = Enum.GetValues<WorkDay>().ToList();
+    public List<WorkDay> Days { get; init; } = WorkingDay.Default.ToList();
     public List<PeriodRow> Periods { get; init; } = new();
     public List<GridItem> Items { get; init; } = new();
     public bool Editable { get; init; }
@@ -52,10 +52,11 @@ public sealed class PlacementFormVm
     public int RoomId { get; set; }
     public List<SelectListItem> Periods { get; set; } = new();
     public List<SelectListItem> Rooms { get; set; } = new();
+    public List<SelectListItem> Days { get; set; } = new();
     public bool IsMove { get; set; }
 }
 
-public sealed record AvailabilityVm(Teacher Teacher, List<Period> Periods, HashSet<string> Blocked);
+public sealed record AvailabilityVm(Teacher Teacher, List<Period> Periods, HashSet<string> Blocked, List<WorkDay> Days);
 
 public sealed class CreateUserVm
 {
@@ -70,3 +71,12 @@ public sealed class CreateUserVm
 }
 
 public sealed record UserRow(string Email, string FullName, string Roles, string Link);
+
+public sealed class MyTimetableVm
+{
+    public PublishedTimetable? Version { get; init; }
+    public string Owner { get; init; } = "";
+    public bool IsLinked { get; init; }
+    public List<PublishedEntry> Entries { get; init; } = new();
+    public required GridVm Grid { get; init; }
+}

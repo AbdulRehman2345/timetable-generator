@@ -1,6 +1,10 @@
 @model FilterBarVm
 @* View filter (FR-08): by section, teacher or room. *@
 <form method="get" class="row g-2 align-items-end mb-3 no-print">
+    @foreach (var q in Context.Request.Query.Where(q => q.Key != "filter"))
+    {
+        <input type="hidden" name="@q.Key" value="@q.Value" />
+    }
     <div class="col-auto">
         <label class="form-label mb-0 small">Show timetable for</label>
         <select name="filter" class="form-select" onchange="this.form.submit()">

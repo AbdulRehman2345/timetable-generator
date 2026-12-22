@@ -17,6 +17,9 @@ public class HomeController : Controller
     [Authorize]
     public async Task<IActionResult> Index()
     {
+        if (User.IsInRole(Roles.Teacher) || User.IsInRole(Roles.Student))
+            return RedirectToAction("Index", "MyTimetable");
+
         var vm = new HomeViewModel
         {
             CurrentVersion = await _db.Set<PublishedTimetable>().OrderByDescending(p => p.VersionNumber).FirstOrDefaultAsync()

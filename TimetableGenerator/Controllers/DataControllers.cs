@@ -36,7 +36,7 @@ public class TeachersController : CrudController<Teacher>
         if (teacher is null) return NotFound();
         var periods = await Db.Periods.AsNoTracking().Where(p => !p.IsBreak).OrderBy(p => p.Number).ToListAsync();
         var blocked = teacher.Unavailable.Select(u => $"{u.Day}_{u.PeriodId}").ToHashSet();
-        return View(new AvailabilityVm(teacher, periods, blocked));
+        return View(new AvailabilityVm(teacher, periods, blocked, await WorkingDaysAsync()));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -47,13 +47,15 @@ public class TeachersController : CrudController<Teacher>
 
         var validPeriodIds = (await Db.Periods.Where(p => !p.IsBreak).Select(p => p.Id).ToListAsync()).ToHashSet();
 
-        Db.TeacherUnavailabilities.RemoveRange(teacher.Unavailable);
+        // Only the days shown on the form are replaced; ticks on a switched-off day are kept for later.
+        var workingDays = await WorkingDaysAsync();
+        Db.TeacherUnavailabilities.RemoveRange(teacher.Unavailable.Where(u => workingDays.Contains(u.Day)).ToList());
         await Db.SaveChangesAsync();
 
         foreach (var key in (blocked ?? Array.Empty<string>()).Distinct())
         {
             var parts = key.Split('_');
-            if (parts.Length == 2 && Enum.TryParse<WorkDay>(parts[0], out var day) && Enum.IsDefined(day)
+            if (parts.Length == 2 && Enum.TryParse<WorkDay>(parts[0], out var day) && workingDays.Contains(day)
                 && int.TryParse(parts[1], out var periodId) && validPeriodIds.Contains(periodId))
             {
                 Db.TeacherUnavailabilities.Add(new TeacherUnavailability { TeacherId = id, Day = day, PeriodId = periodId });
@@ -62,6 +64,12 @@ public class TeachersController : CrudController<Teacher>
         await Db.SaveChangesAsync();
         TempData["Success"] = "Availability saved.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<List<WorkDay>> WorkingDaysAsync()
+    {
+        var days = (await Db.WorkingDays.AsNoTracking().ToListAsync()).Select(d => d.Day).OrderBy(d => d).ToList();
+        return days.Count > 0 ? days : WorkingDay.Default.ToList();
     }
 }
 

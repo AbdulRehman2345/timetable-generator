@@ -119,7 +119,7 @@ public sealed class TimetableScheduler
 
             var needed = course.IsLab ? RoomType.Lab : RoomType.Lecture;
             int rooms = input.Rooms.Count(r => r.Type == needed && r.Capacity >= section.Size);
-            int free = input.Days.Count * nonBreakCount - teacher.Unavailable.Count;
+            int free = input.Days.Count * nonBreakCount - teacher.Unavailable.Count(u => input.Days.Contains(u.Day));
             keyed.Add((a, course.IsLab, rooms, free));
         }
 

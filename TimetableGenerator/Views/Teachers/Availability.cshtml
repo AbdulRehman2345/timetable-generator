@@ -1,5 +1,5 @@
 @model AvailabilityVm
-@{ ViewData["Title"] = "Teacher availability"; var days = Enum.GetValues<WorkDay>(); }
+@{ ViewData["Title"] = "Teacher availability"; var days = Model.Days; }
 <h1 class="page-title">Availability: @Model.Teacher.Name</h1>
 <p class="text-muted">Tick the periods in which this teacher is <strong>NOT available</strong>. The generator will never place a session there.</p>
 <form method="post">

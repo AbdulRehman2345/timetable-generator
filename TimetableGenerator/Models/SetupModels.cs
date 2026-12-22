@@ -72,6 +72,16 @@ public class Room
     public RoomType RoomType { get; set; }
 }
 
+/// <summary>A day on which classes are held (FR-03). No rows = the default Monday to Friday.</summary>
+public class WorkingDay
+{
+    public int Id { get; set; }
+    public WorkDay Day { get; set; }
+
+    public static readonly IReadOnlyList<WorkDay> Default =
+        new[] { WorkDay.Monday, WorkDay.Tuesday, WorkDay.Wednesday, WorkDay.Thursday, WorkDay.Friday };
+}
+
 /// <summary>A teaching period of the day (fixed periods). IsBreak = scheduled break (nothing can be placed in it).</summary>
 public class Period
 {

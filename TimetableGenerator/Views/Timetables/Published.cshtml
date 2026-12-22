@@ -9,5 +9,10 @@
 </div>
 <p class="text-muted small">Published @Model.Timetable.PublishedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC by @Model.Timetable.PublishedBy. This snapshot is read-only.</p>
 <partial name="_FilterBar" model="new FilterBarVm(Model.Filters, Model.Selected)" />
+<h2 class="h5 print-only">@Model.Filters.FirstOrDefault(f => f.Value == Model.Selected)?.Label</h2>
 <partial name="_Grid" model="Model.Grid" />
-<a asp-action="Index" class="btn btn-outline-secondary no-print">Back</a>
+<div class="d-flex flex-wrap gap-2 no-print">
+    <button type="button" class="btn btn-outline-primary" onclick="window.print()">Print</button>
+    <a asp-action="Export" asp-route-version="@Model.Timetable.VersionNumber" asp-route-filter="@Model.Selected" class="btn btn-primary">Export CSV</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+</div>

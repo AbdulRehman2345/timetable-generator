@@ -58,6 +58,7 @@ public class TimetableService
 
         return new SchedulingInput
         {
+            Days = await GetWorkingDaysAsync(),
             Periods = periods.Select(p => new PeriodInfo(p.Number, p.IsBreak)).ToList(),
             Teachers = teachers.Select(t => new TeacherInfo(t.Id, t.Name, t.MaxConsecutivePeriods,
                 t.Unavailable
@@ -71,6 +72,18 @@ public class TimetableService
                 a.SessionsPerWeek, a.PeriodsPerSession)).ToList()
         };
     }
+
+    /// <summary>The configured working days in week order (Monday to Friday until the coordinator changes them).</summary>
+    public async Task<List<WorkDay>> GetWorkingDaysAsync()
+    {
+        var days = (await _db.WorkingDays.AsNoTracking().ToListAsync()).Select(d => d.Day).Distinct().OrderBy(d => d).ToList();
+        return days.Count > 0 ? days : WorkingDay.Default.ToList();
+    }
+
+    /// <summary>Columns for a timetable grid: the working days plus any day that already has sessions,
+    /// so changing the setting never hides sessions of an older draft or published version.</summary>
+    public async Task<List<WorkDay>> GridDaysAsync(IEnumerable<WorkDay> daysInUse) =>
+        (await GetWorkingDaysAsync()).Union(daysInUse).OrderBy(d => d).ToList();
 
     // ---------------------------------------------------------------------------------------------
     // Generate a draft

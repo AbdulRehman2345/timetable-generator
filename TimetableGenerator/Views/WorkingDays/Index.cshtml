@@ -1,0 +1,14 @@
+@model List<WorkDay>
+@{ ViewData["Title"] = "Working days"; }
+<h1 class="page-title">Working days</h1>
+<form method="post" class="card card-body form-card">
+    <p class="text-muted">Classes are scheduled only on the ticked days.</p>
+    @foreach (var day in Enum.GetValues<WorkDay>())
+    {
+        <div class="form-check mb-2">
+            <input type="checkbox" class="form-check-input" name="days" value="@day" id="d-@day" checked="@Model.Contains(day)" />
+            <label class="form-check-label" for="d-@day">@day</label>
+        </div>
+    }
+    <div class="mt-2"><button class="btn btn-primary">Save</button></div>
+</form>

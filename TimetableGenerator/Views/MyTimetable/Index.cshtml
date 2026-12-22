@@ -1,0 +1,36 @@
+@model MyTimetableVm
+@{ ViewData["Title"] = "My timetable"; }
+<div class="page-head">
+    <div>
+        <h1>My timetable</h1>
+        @if (Model.IsLinked && Model.Version is not null)
+        {
+            <p class="text-muted mb-0">@Model.Owner &middot; @Model.Version.Name &middot; version @Model.Version.VersionNumber,
+                published @Model.Version.PublishedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC</p>
+        }
+    </div>
+    @if (Model.Entries.Count > 0)
+    {
+        <div class="d-flex gap-2 no-print">
+            <button type="button" class="btn btn-outline-primary" onclick="window.print()">Print</button>
+            <a asp-action="Export" class="btn btn-primary">Export CSV</a>
+        </div>
+    }
+</div>
+
+@if (!Model.IsLinked)
+{
+    <div class="alert alert-warning">Your account is not linked to a teacher or section yet. Please ask the coordinator.</div>
+}
+else if (Model.Version is null)
+{
+    <div class="alert alert-info">No timetable has been published yet. You will be notified here when one is.</div>
+}
+else
+{
+    @if (Model.Entries.Count == 0)
+    {
+        <div class="alert alert-info">You have no sessions in the current timetable.</div>
+    }
+    <partial name="_Grid" model="Model.Grid" />
+}

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TimetableGenerator.Data;
+using TimetableGenerator.Hubs;
 using TimetableGenerator.Models;
 using TimetableGenerator.Services;
 
@@ -16,6 +17,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     {
         options.SignIn.RequireConfirmedAccount = false;
+        options.Stores.MaxLengthForKeys = 128;   // must match the existing database tables
         options.Password.RequiredLength = 8;
         options.Password.RequireDigit = true;
         options.Password.RequireUppercase = true;
@@ -39,7 +41,9 @@ builder.Services.AddControllersWithViews();
 
 // Application services
 builder.Services.AddScoped<TimetableService>();
-builder.Services.AddSingleton<ITimetableNotifier, NullTimetableNotifier>();   // Step 5 replaces this with SignalR
+builder.Services.AddScoped<DemoDataService>();
+builder.Services.AddSignalR();   // WebSockets: live notification when a timetable is published
+builder.Services.AddSingleton<ITimetableNotifier, SignalRTimetableNotifier>();
 
 var app = builder.Build();
 
@@ -60,6 +64,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapHub<TimetableHub>("/hubs/timetable");
 
 // Create/upgrade the database, roles, default coordinator and periods.
 using (var scope = app.Services.CreateScope())

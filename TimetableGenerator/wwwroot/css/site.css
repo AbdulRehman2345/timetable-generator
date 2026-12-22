@@ -138,3 +138,6 @@ a:hover { text-decoration: underline; }
 .cell-actions .btn:hover { background-color: #f0f3f9; text-decoration: none; }
 .tt-break { white-space: normal; }
 th.tt-break { letter-spacing: normal; text-transform: none; }
+
+.print-only { display: none; }
+@media print { .print-only { display: block; } #live-notice { display: none !important; } @page { size: landscape; margin: 10mm; } }

@@ -78,7 +78,7 @@ public class TimetablesController : Controller
                 'T' => (a.Section!.Name, e.Room!.Name),
                 _ => (a.Teacher!.Name, a.Section!.Name)
             };
-            items.Add(new GridItem((int)e.Day, e.StartPeriod, e.Duration, $"{a.Course!.Code} {a.Course.Title}", l2, l3,
+            items.Add(new GridItem(e.Day, e.StartPeriod, e.Duration, $"{a.Course!.Code} {a.Course.Title}", l2, l3,
                 e.Id, e.IsLocked, a.Course.IsLab));
         }
 
@@ -106,6 +106,7 @@ public class TimetablesController : Controller
             Missing = missing,
             Grid = new GridVm
             {
+                Days = await _svc.GridDaysAsync(items.Select(i => i.Day)),
                 Periods = await PeriodRowsAsync(),
                 Items = items,
                 Editable = draft.Status == TimetableStatus.Draft,
@@ -255,7 +256,7 @@ public class TimetablesController : Controller
                 'T' => (e.SectionName, e.RoomName),
                 _ => (e.TeacherName, e.SectionName)
             };
-            items.Add(new GridItem((int)e.Day, e.StartPeriod, e.Duration, $"{e.CourseCode} {e.CourseTitle}", l2, l3, null, false, e.IsLab));
+            items.Add(new GridItem(e.Day, e.StartPeriod, e.Duration, $"{e.CourseCode} {e.CourseTitle}", l2, l3, null, false, e.IsLab));
         }
 
         return View(new PublishedVm
@@ -263,8 +264,22 @@ public class TimetablesController : Controller
             Timetable = pub,
             Filters = filters,
             Selected = selected,
-            Grid = new GridVm { Periods = await PeriodRowsAsync(), Items = items, Editable = false, Filter = selected }
+            Grid = new GridVm { Days = await _svc.GridDaysAsync(items.Select(i => i.Day)), Periods = await PeriodRowsAsync(), Items = items, Editable = false, Filter = selected }
         });
+    }
+
+    /// <summary>CSV of one section, teacher or room of a published version (same filter as the screen).</summary>
+    public async Task<IActionResult> Export(int version, string? filter)
+    {
+        var pub = await _svc.GetPublishedVersionAsync(version);
+        if (pub is null) return NotFound();
+
+        var (kind, id) = ParseFilter(filter ?? "");
+        var entries = pub.Entries.Where(e => id == 0 ||
+            (kind switch { 'S' => e.SectionId == id, 'T' => e.TeacherId == id, _ => e.RoomId == id })).ToList();
+        var labels = (await PeriodRowsAsync()).ToDictionary(p => p.Number, p => p.Label);
+        var csv = ScheduleExport.ToCsv(entries, labels);
+        return File(ScheduleExport.ToFileBytes(csv), "text/csv", $"timetable-v{pub.VersionNumber}.csv");
     }
 
     // ----------------------------------------------------------------------------------------- helpers
@@ -305,6 +320,7 @@ public class TimetablesController : Controller
             AssignmentId = assignmentId,
             Label = label,
             IsMove = isMove,
+            Days = (await _svc.GetWorkingDaysAsync()).Select(d => new SelectListItem(d.ToString(), d.ToString())).ToList(),
             Periods = periods.Select(p => new SelectListItem($"{p.Number}  ({p.Label})", p.Number.ToString())).ToList(),
             Rooms = rooms.Select(r => new SelectListItem($"{r.Name} ({r.RoomType}, {r.Capacity})", r.Id.ToString())).ToList()
         };
