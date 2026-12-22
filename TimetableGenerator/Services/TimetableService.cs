@@ -73,12 +73,8 @@ public class TimetableService
         };
     }
 
-    /// <summary>The configured working days in week order (Monday to Friday until the coordinator changes them).</summary>
-    public async Task<List<WorkDay>> GetWorkingDaysAsync()
-    {
-        var days = (await _db.WorkingDays.AsNoTracking().ToListAsync()).Select(d => d.Day).Distinct().OrderBy(d => d).ToList();
-        return days.Count > 0 ? days : WorkingDay.Default.ToList();
-    }
+    /// <summary>The configured working days in week order.</summary>
+    public Task<List<WorkDay>> GetWorkingDaysAsync() => _db.GetWorkingDaysAsync();
 
     /// <summary>Columns for a timetable grid: the working days plus any day that already has sessions,
     /// so changing the setting never hides sessions of an older draft or published version.</summary>

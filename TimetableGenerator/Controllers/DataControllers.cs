@@ -36,7 +36,7 @@ public class TeachersController : CrudController<Teacher>
         if (teacher is null) return NotFound();
         var periods = await Db.Periods.AsNoTracking().Where(p => !p.IsBreak).OrderBy(p => p.Number).ToListAsync();
         var blocked = teacher.Unavailable.Select(u => $"{u.Day}_{u.PeriodId}").ToHashSet();
-        return View(new AvailabilityVm(teacher, periods, blocked, await WorkingDaysAsync()));
+        return View(new AvailabilityVm(teacher, periods, blocked, await Db.GetWorkingDaysAsync()));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -48,7 +48,7 @@ public class TeachersController : CrudController<Teacher>
         var validPeriodIds = (await Db.Periods.Where(p => !p.IsBreak).Select(p => p.Id).ToListAsync()).ToHashSet();
 
         // Only the days shown on the form are replaced; ticks on a switched-off day are kept for later.
-        var workingDays = await WorkingDaysAsync();
+        var workingDays = await Db.GetWorkingDaysAsync();
         Db.TeacherUnavailabilities.RemoveRange(teacher.Unavailable.Where(u => workingDays.Contains(u.Day)).ToList());
         await Db.SaveChangesAsync();
 
@@ -64,12 +64,6 @@ public class TeachersController : CrudController<Teacher>
         await Db.SaveChangesAsync();
         TempData["Success"] = "Availability saved.";
         return RedirectToAction(nameof(Index));
-    }
-
-    private async Task<List<WorkDay>> WorkingDaysAsync()
-    {
-        var days = (await Db.WorkingDays.AsNoTracking().ToListAsync()).Select(d => d.Day).OrderBy(d => d).ToList();
-        return days.Count > 0 ? days : WorkingDay.Default.ToList();
     }
 }
 
