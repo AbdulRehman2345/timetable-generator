@@ -1,0 +1,55 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build and run the tests
+        run: |
+          projects=$(grep -rlE 'Include="xunit(\.v3)?"' --include=*.csproj . || true)
+          if [ -z "$projects" ]; then
+            echo "No xUnit test project found in the repository."
+            exit 1
+          fi
+          echo "$projects" | while read -r p; do
+            dotnet test "$p" -c Release
+          done
+
+  container:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the app and database in containers
+        run: docker compose up --build -d
+
+      - name: Check that the sign-in page answers
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fs http://localhost:8080/Account/Login > /dev/null; then
+              echo "App is running."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "App did not start."
+          exit 1
+
+      - name: Show container logs if something failed
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v
